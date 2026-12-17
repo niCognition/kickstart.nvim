@@ -741,6 +741,9 @@ do
     end,
   })
 
+  -- JSON and YAML schemas, used by jsonls and yamlls below
+  vim.pack.add { gh 'b0o/SchemaStore.nvim' }
+
   -- Returns the project root and the major version of the project's own TypeScript.
   local function ts_project(bufnr)
     local root = vim.fs.root(bufnr, { { 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb' }, { '.git' } })
@@ -777,11 +780,33 @@ do
     },
     eslint = {},
 
-    -- JSON
-    jsonls = {},
+    -- JSON (schemas for package.json, tsconfig.json and more)
+    jsonls = {
+      settings = {
+        json = {
+          schemas = require('schemastore').json.schemas(),
+          validate = { enable = true },
+        },
+      },
+    },
 
     -- YAML
-    yamlls = {},
+    yamlls = {
+      settings = {
+        yaml = {
+          -- Use SchemaStore.nvim's catalog instead of the built-in one.
+          -- The empty url avoids a TypeError in yamlls.
+          schemaStore = { enable = false, url = '' },
+          schemas = require('schemastore').yaml.schemas(),
+        },
+      },
+    },
+
+    -- CSS, HTML, Tailwind
+    cssls = {},
+    html = {},
+    emmet_language_server = {},
+    tailwindcss = {},
 
     -- Python
     pyright = {},

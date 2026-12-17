@@ -555,13 +555,19 @@ do
   vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
   vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
   -- Include dotfiles, but skip the .git directory and still respect .gitignore
-  vim.keymap.set('n', '<leader>sf', function()
-    builtin.find_files { find_command = { 'rg', '--files', '--hidden', '--glob', '!**/.git/*' } }
-  end, { desc = '[S]earch [F]iles (incl. hidden)' })
+  vim.keymap.set(
+    'n',
+    '<leader>sf',
+    function() builtin.find_files { find_command = { 'rg', '--files', '--hidden', '--glob', '!**/.git/*' } } end,
+    { desc = '[S]earch [F]iles (incl. hidden)' }
+  )
   -- Everything: hidden files and files ignored by .gitignore
-  vim.keymap.set('n', '<leader>sF', function()
-    builtin.find_files { find_command = { 'rg', '--files', '--hidden', '--no-ignore', '--glob', '!**/.git/*' } }
-  end, { desc = '[S]earch all [F]iles (hidden + ignored)' })
+  vim.keymap.set(
+    'n',
+    '<leader>sF',
+    function() builtin.find_files { find_command = { 'rg', '--files', '--hidden', '--no-ignore', '--glob', '!**/.git/*' } } end,
+    { desc = '[S]earch all [F]iles (hidden + ignored)' }
+  )
   vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
   vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })

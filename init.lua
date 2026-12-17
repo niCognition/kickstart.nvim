@@ -848,9 +848,20 @@ do
   local ensure_installed = {
     'lua-language-server',
     'stylua',
-    'tsc',
     'pyright',
     'ruff',
+    -- JavaScript / TypeScript / React
+    'vtsls',
+    'eslint-lsp',
+    'prettierd',
+    'prettier',
+    'tailwindcss-language-server',
+    'css-lsp',
+    'html-lsp',
+    'emmet-language-server',
+    -- JSON / YAML
+    'json-lsp',
+    'yaml-language-server',
   }
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }

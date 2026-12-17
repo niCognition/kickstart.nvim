@@ -741,13 +741,40 @@ do
     end,
   })
 
+  -- Returns the project root and the major version of the project's own TypeScript.
+  local function ts_project(bufnr)
+    local root = vim.fs.root(bufnr, { { 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb' }, { '.git' } })
+    if not root then return nil, nil end
+    local ok, lines = pcall(vim.fn.readfile, vim.fs.joinpath(root, 'node_modules', 'typescript', 'package.json'))
+    if not ok then return root, nil end
+    local ok_json, pkg = pcall(vim.json.decode, table.concat(lines, '\n'))
+    if not ok_json or type(pkg) ~= 'table' then return root, nil end
+    return root, tonumber(tostring(pkg.version):match '^(%d+)')
+  end
+
   -- Enable the following language servers
   --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
     -- JavaScript / TypeScript
-    tsc = {}, -- TypeScript 7's built-in language server
+    tsc = {
+      cmd = function(dispatchers, config)
+        local bin = vim.fs.joinpath(config.root_dir, 'node_modules', '.bin', 'tsc')
+        return vim.lsp.rpc.start({ bin, '--lsp', '--stdio' }, dispatchers)
+      end,
+      root_dir = function(bufnr, on_dir)
+        local root, major = ts_project(bufnr)
+        if root and major and major >= 7 then on_dir(root) end
+      end,
+    }, -- TypeScript 7's built-in language server
+    -- TypeScript 6 and older, or no local TypeScript: vtsls
+    vtsls = {
+      root_dir = function(bufnr, on_dir)
+        local root, major = ts_project(bufnr)
+        if not (major and major >= 7) then on_dir(root or vim.fn.getcwd()) end
+      end,
+    },
     eslint = {},
 
     -- JSON

@@ -965,6 +965,11 @@ do
   vim.pack.add { gh 'rafamadriz/friendly-snippets' }
   require('luasnip.loaders.from_vscode').lazy_load()
 
+  -- Telescope picker that lists every LuaSnip snippet for the current filetype
+  vim.pack.add { gh 'benfowler/telescope-luasnip.nvim' }
+  pcall(require('telescope').load_extension, 'luasnip')
+  vim.keymap.set('n', '<leader>sp', function() require('telescope').extensions.luasnip.luasnip() end, { desc = '[S]earch sni[P]pets' })
+
   -- [[ Autocomplete Engine ]]
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
   require('blink.cmp').setup {

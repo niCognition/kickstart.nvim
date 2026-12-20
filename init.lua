@@ -127,6 +127,13 @@ do
   -- Enable break indent
   vim.o.breakindent = true
 
+  -- Default indentation: 2 spaces. guess-indent overrides this in files that
+  -- already have content, so this mainly applies to new, empty files.
+  vim.o.expandtab = true -- Insert spaces instead of tab characters
+  vim.o.tabstop = 2
+  vim.o.shiftwidth = 2
+  vim.o.softtabstop = 2
+
   -- Enable undo/redo changes even after closing and reopening a file
   vim.o.undofile = true
 

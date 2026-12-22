@@ -1137,21 +1137,34 @@ do
   local parsers = {
     'bash',
     'c',
+    'cpp',
     'css',
     'diff',
+    'fish',
+    'gitignore',
+    'graphql',
     'html',
+    'http',
+    'java',
     'javascript',
     'jsdoc',
     'json',
     'lua',
     'luadoc',
+    'luap',
     'markdown',
     'markdown_inline',
+    'python',
     'query',
+    'regex',
+    'rust',
+    'scss',
+    'sql',
     'tsx',
     'typescript',
     'vim',
     'vimdoc',
+    'xml',
     'yaml',
   }
   require('nvim-treesitter').install(parsers)
@@ -1220,7 +1233,7 @@ do
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
   -- require 'kickstart.plugins.debug'
-  -- require 'kickstart.plugins.indent_line'
+  require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
   require 'kickstart.plugins.autopairs'
   require 'kickstart.plugins.neo-tree'

@@ -495,6 +495,59 @@ do
 
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
+
+  -- [[ Messages and command line ]]
+  --  ui2 is Neovim's experimental replacement for the message and command line UI.
+  --  See `:help ui2`, `:help ui-messages` (message kinds) and `:help 'messagesopt'`
+  vim.o.cmdheight = 0
+  -- pager:   key that moves expanded command output into the pager
+  -- timeout: how long a corner popup stays visible, in milliseconds
+  vim.o.messagesopt = 'hit-enter,history:500,progress:c,pager:<CR>,timeout:5000'
+
+  require('vim._core.ui2').enable {
+    msg = {
+      targets = {
+        -- Short messages: popup in the bottom right corner
+        default = 'msg',
+
+        -- Output of a typed command, whatever its kind. It expands over the bottom
+        -- of the screen until the next key. This takes priority over the kinds below.
+        typed_cmd = 'cmd',
+
+        -- Command line feedback and prompts
+        search_count = 'cmd',
+        search_cmd = 'cmd',
+        completion = 'cmd',
+        wildlist = 'cmd',
+        confirm = 'cmd',
+
+        -- Long output: scrollable pager. Press `g<` to enter it, `q` to close it.
+        emsg = 'pager',
+        echoerr = 'pager',
+        lua_error = 'pager',
+        rpc_error = 'pager',
+        list_cmd = 'pager',
+        verbose = 'pager',
+        shell_cmd = 'pager',
+        shell_out = 'pager',
+        shell_err = 'pager',
+        shell_ret = 'pager',
+        progress = 'pager',
+      },
+      -- Maximum heights, as a fraction of the screen
+      msg = { height = 0.3 },
+      pager = { height = 0.5 },
+    },
+  }
+
+  -- Show the `:` command line as a floating box near the top. With 'cmdheight' 0 it
+  -- has no row of its own. Searches (`/`, `?`) and confirm prompts stay at the bottom.
+  vim.pack.add { gh 'rachartier/tiny-cmdline.nvim' }
+  require('tiny-cmdline').setup {
+    position = { x = '50%', y = '20%' },
+    -- Keep the blink.cmp completion menu attached to the box
+    on_reposition = require('tiny-cmdline').adapters.blink,
+  }
 end
 
 -- ============================================================

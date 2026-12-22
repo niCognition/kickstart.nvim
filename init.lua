@@ -334,7 +334,7 @@ local function gh(repo) return 'https://github.com/' .. repo end
 
 -- ============================================================
 -- SECTION 4: UI / CORE UX PLUGINS
--- guess-indent, gitsigns, which-key, colorscheme, todo-comments, mini modules
+-- guess-indent, gitsigns, which-key, colorscheme, todo-comments, highlight-colors, mini modules
 -- ============================================================
 do
   -- [[ Installing and Configuring Plugins ]]
@@ -446,6 +446,19 @@ do
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
   require('todo-comments').setup {}
+
+  -- Paint color codes with their own color as background. Hex, rgb, hsl, CSS variables
+  -- and named CSS colors are on by default. The ANSI formats are not.
+  vim.pack.add { gh 'brenoprata10/nvim-highlight-colors' }
+  require('nvim-highlight-colors').setup {
+    render = 'background',
+    enable_ansi = true, -- \033[0;34m
+    enable_xterm256 = true, -- \033[38;5;118m
+    enable_xtermTrueColor = true, -- \033[38;2;118;64;90m
+  }
+  -- Neovim paints colors reported by language servers by default. Turn that off so that
+  -- colors are not painted twice.
+  vim.lsp.document_color.enable(false)
 
   -- [[ mini.nvim ]]
   --  A collection of various small independent plugins/modules

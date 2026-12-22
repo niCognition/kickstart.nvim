@@ -11,6 +11,17 @@ vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', 
 vim.keymap.set('n', '<leader>e', '<Cmd>Neotree filesystem<CR>', { desc = 'Open file [E]xplorer', silent = true })
 
 require('neo-tree').setup {
+  default_component_configs = {
+    icon = {
+      -- Take file and folder icons from mini.icons instead of neo-tree's own
+      provider = function(icon, node)
+        local category = node.type == 'directory' and 'directory' or node.type == 'file' and 'file'
+        if category then
+          icon.text, icon.highlight = require('mini.icons').get(category, node.name)
+        end
+      end,
+    },
+  },
   filesystem = {
     window = {
       mappings = {

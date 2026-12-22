@@ -99,7 +99,7 @@ do
   vim.g.maplocalleader = ' '
 
   -- Set to true if you have a Nerd Font installed and selected in the terminal
-  vim.g.have_nerd_font = false
+  vim.g.have_nerd_font = true
 
   -- [[ Setting options ]]
   --  See `:help vim.o`
@@ -451,10 +451,11 @@ do
   --  A collection of various small independent plugins/modules
   vim.pack.add { gh 'nvim-mini/mini.nvim' }
 
-  -- If a nerd font is available, load the icons module for pretty icons in various plugins.
+  -- mini.icons is the single icon source for every plugin.
+  -- blink.cmp (below) and neo-tree have their own icons, so their configs call it directly.
   if vim.g.have_nerd_font then
     require('mini.icons').setup()
-    -- Used for backwards compatibility with plugins that require `nvim-web-devicons` (e.g. telescope.nvim)
+    -- Answer `require 'nvim-web-devicons'` with mini.icons, for plugins without direct support (e.g. telescope.nvim)
     MiniIcons.mock_nvim_web_devicons()
   end
 
@@ -1031,6 +1032,13 @@ do
   vim.keymap.set('n', '<leader>sp', function() require('telescope').extensions.luasnip.luasnip() end, { desc = '[S]earch sni[P]pets' })
 
   -- [[ Autocomplete Engine ]]
+  -- Icon and highlight from mini.icons: by file name for paths, otherwise by LSP kind
+  local function completion_icon(ctx)
+    local path_type = ctx.source_id == 'path' and ctx.item.data and ctx.item.data.type
+    if path_type == 'file' or path_type == 'directory' then return require('mini.icons').get(path_type, ctx.label) end
+    return require('mini.icons').get('lsp', ctx.kind)
+  end
+
   vim.pack.add { { src = gh 'saghen/blink.cmp', version = vim.version.range '1.*' } }
   require('blink.cmp').setup {
     keymap = {
@@ -1073,6 +1081,23 @@ do
       documentation = { auto_show = true, auto_show_delay_ms = 500 },
       -- Show the selected item as greyed-out text on the current line
       ghost_text = { enabled = true },
+      menu = {
+        draw = {
+          components = {
+            kind_icon = {
+              text = function(ctx)
+                local icon = completion_icon(ctx)
+                return icon .. ctx.icon_gap
+              end,
+              highlight = function(ctx)
+                local _, hl = completion_icon(ctx)
+                -- Priority above the cursorline (10000), same as the blink.cmp default
+                return { { group = hl, priority = 20000 } }
+              end,
+            },
+          },
+        },
+      },
     },
 
     sources = {
